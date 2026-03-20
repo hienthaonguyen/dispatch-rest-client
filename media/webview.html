@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!--
+    Content-Security-Policy:
+    - style-src:   allows our external CSS file (loaded via vscode-resource URI)
+    - script-src:  allows our external JS files
+    Both must list 'self' because the files come from the extension's own directory.
+    {{cspSource}} is replaced by extension.ts with the correct vscode-resource origin.
+  -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src {{cspSource}} 'unsafe-inline'; script-src {{cspSource}}; font-src {{cspSource}};"
+  />
+  <title>Dispatch</title>
+  <link rel="stylesheet" href="{{fontAwesomeUri}}" />
+  <link rel="stylesheet" href="{{stylesUri}}" />
+</head>
+<body>
+
+  <!-- ── Main content area ──────────────────────────────── -->
+  <main id="main">
+
+    <!-- 1. Request bar -->
+    <div id="request-bar">
+      <select id="method-select">
+        <option>GET</option>
+        <option>POST</option>
+        <option>PUT</option>
+        <option>PATCH</option>
+        <option>DELETE</option>
+        <option>HEAD</option>
+        <option>OPTIONS</option>
+      </select>
+      <input id="url-input" type="text" placeholder="https://api.example.com/endpoint" />
+      <button id="send-btn" class="btn-primary">Send</button>
+    </div>
+
+    <!-- 2. Request tabs + Response wrapper -->
+    <div id="content-area">
+
+    <!-- Request tabs: Params / Auth / Headers / Body -->
+    <div id="request-tabs">
+
+      <div id="tab-bar">
+        <button class="tab-btn active" data-tab="params">Params</button>
+        <button class="tab-btn" data-tab="auth">Auth</button>
+        <button class="tab-btn" data-tab="headers">Headers</button>
+        <button class="tab-btn" data-tab="body">Body</button>
+        <button id="layout-toggle-btn" class="btn-ghost" title="Toggle split view">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
+        </button>
+      </div>
+
+      {{include:components/right/param.html}}
+
+      <!-- Auth panel -->
+      <div id="tab-auth" class="tab-panel hidden">
+        <div id="auth-type-row">
+          <span class="section-label" style="margin:0">Type</span>
+          <select id="auth-type">
+            <option value="none">No Auth</option>
+            <option value="bearer">Bearer Token</option>
+            <option value="basic">Basic Auth</option>
+          </select>
+        </div>
+        <div id="auth-bearer" class="auth-fields hidden">
+          <input type="text" id="auth-token" placeholder="Token" />
+        </div>
+        <div id="auth-basic" class="auth-fields hidden">
+          <input type="text" id="auth-username" placeholder="Username" />
+          <input type="password" id="auth-password" placeholder="Password" />
+        </div>
+      </div>
+
+      <!-- Headers panel -->
+      <div id="tab-headers" class="tab-panel hidden">
+        <div id="headers-list"></div>
+        <button id="add-header-btn" class="btn-secondary">+ Add Header</button>
+      </div>
+
+      <!-- Body panel (hidden for GET/HEAD by compose.js) -->
+      <div id="tab-body" class="tab-panel hidden">
+        <textarea id="body-textarea" placeholder='{"key": "value"}'></textarea>
+      </div>
+
+    </div>
+
+    <!-- Response section -->
+    {{include:components/response.html}}
+
+    </div><!-- /#content-area -->
+
+  </main>
+
+  <!--
+    acquireVsCodeApi() gives us the `vscode` object used in compose.js and history.js
+    to post messages to the extension host. Must be called ONCE before our JS files load.
+  -->
+  <!-- main.js must load first — it creates the vscode object the others depend on -->
+  <script src="{{mainUri}}"></script>
+  <script src="{{composeUri}}"></script>
+  <script src="{{historyUri}}"></script>
+  <script src="{{responseUri}}"></script>
+
+</body>
+</html>

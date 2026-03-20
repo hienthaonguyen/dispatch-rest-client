@@ -1,0 +1,569 @@
+/* ── Reset ────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Page layout ──────────────────────────────────────────── */
+body {
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Main content area ────────────────────────────────────── */
+#main {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  height: 100%;
+  padding: 12px 16px;
+  gap: 16px;
+}
+
+/* ── Shared input style ───────────────────────────────────── */
+input, select, textarea {
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, transparent);
+  padding: 5px 8px;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  outline: none;
+  border-radius: 2px;
+}
+
+/* width: 100% only outside the request bar */
+:not(#request-bar) > input,
+textarea {
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--vscode-focusBorder);
+}
+
+/* ── Section label (HEADERS, BODY, RESPONSE) ──────────────── */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--vscode-descriptionForeground);
+  margin-bottom: 6px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn-primary {
+  padding: 5px 16px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: var(--vscode-font-size);
+  font-family: var(--vscode-font-family);
+  white-space: nowrap;
+}
+
+.btn-primary:hover    { background: var(--vscode-button-hoverBackground); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  padding: 2px 10px;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--vscode-font-family);
+  white-space: nowrap;
+}
+
+.btn-secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
+
+.btn-ghost {
+  background: none;
+  border: none;
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.btn-ghost:hover { color: var(--vscode-errorForeground); }
+
+/* ── Request bar ──────────────────────────────────────────── */
+#request-bar {
+  display: flex;
+  align-items: stretch;
+  height: 36px;
+  border: 1px solid var(--vscode-input-border, rgba(255,255,255,0.12));
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#method-select {
+  width: 90px;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--vscode-input-border, rgba(255,255,255,0.12));
+  border-radius: 0;
+  padding: 0 10px 0 14px;
+  cursor: pointer;
+  box-shadow: inset 3px 0 0 var(--vscode-focusBorder);
+}
+
+#method-select:focus {
+  border-color: var(--vscode-input-border, rgba(255,255,255,0.12));
+}
+
+#url-input {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 12px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 13px;
+}
+
+#url-input:focus {
+  border-color: transparent;
+}
+
+#send-btn {
+  border-radius: 0;
+  padding: 0 20px;
+  font-weight: 600;
+  font-size: 13px;
+  height: 100%;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--vscode-font-family);
+}
+
+#send-btn:hover    { background: var(--vscode-button-hoverBackground); }
+#send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Content area (tabs + response) ──────────────────────── */
+#content-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 16px;
+}
+
+#content-area.split {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+#content-area.split #request-tabs {
+  flex: 1;
+  min-width: 0;
+}
+
+#content-area.split #response-section {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── Layout toggle button ─────────────────────────────────── */
+#layout-toggle-btn {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 4px 8px;
+  color: var(--vscode-descriptionForeground);
+}
+
+#layout-toggle-btn.active {
+  color: var(--vscode-focusBorder);
+}
+
+/* ── Request tabs ─────────────────────────────────────────── */
+#request-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+#tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  gap: 0;
+  margin-bottom: 10px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+  font-family: var(--vscode-font-family);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  margin-bottom: -1px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  transition: color 0.1s, border-color 0.1s;
+}
+
+.tab-btn:hover {
+  color: var(--vscode-foreground);
+}
+
+.tab-btn.active {
+  color: var(--vscode-foreground);
+  border-bottom-color: var(--vscode-focusBorder);
+}
+
+.tab-panel {
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Params container ─────────────────────────────────────── */
+#tab-params {
+  gap: 12px;
+}
+
+/* ── Params preview bar ───────────────────────────────────── */
+#params-preview-bar {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--vscode-textCodeBlock-background, var(--vscode-input-background));
+  border-left: 3px solid var(--vscode-focusBorder);
+  border-radius: 2px;
+  padding: 8px 12px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+}
+
+#params-preview-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--vscode-descriptionForeground);
+}
+
+#params-preview-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vscode-focusBorder);
+}
+
+#params-preview-url .qs {
+  color: var(--vscode-focusBorder);
+}
+
+/* ── Params section header ────────────────────────────────── */
+#params-section-header {
+  display: flex;
+  align-items: center;
+}
+
+.params-section-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+
+.btn-ghost-add {
+  background: none;
+  border: none;
+  color: var(--vscode-focusBorder);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--vscode-font-family);
+  padding: 2px 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.btn-ghost-add:hover {
+  opacity: 0.8;
+}
+
+/* ── Params table ─────────────────────────────────────────── */
+#params-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--vscode-panel-border);
+}
+
+#params-thead th {
+  padding: 10px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--vscode-foreground);
+  background: var(--vscode-input-background);
+  border-bottom: 1px solid var(--vscode-panel-border);
+  text-align: left;
+}
+
+.param-col-check  { width: 36px; }
+.param-col-key    { width: 28%; }
+.param-col-value  { width: 28%; }
+.param-col-remove { width: 36px; }
+
+/* ── Param rows ───────────────────────────────────────────── */
+.param-row td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.param-row:last-child td {
+  border-bottom: none;
+}
+
+.param-row:first-child td {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.param-row.disabled td {
+  opacity: 0.4;
+  background: transparent;
+}
+
+.param-check-cell {
+  text-align: center;
+  padding: 10px 12px;
+}
+
+.param-check-cell input[type="checkbox"] {
+  width: auto;
+  cursor: pointer;
+  accent-color: var(--vscode-focusBorder);
+}
+
+.param-key,
+.param-value,
+.param-desc {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* ── Auth panel ───────────────────────────────────────────── */
+#auth-type-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+#auth-type {
+  width: auto;
+}
+
+.auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── Headers list ─────────────────────────────────────────── */
+#headers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.header-key   { flex: 1; }
+.header-value { flex: 2; }
+
+/* ── Body section ─────────────────────────────────────────── */
+#body-textarea {
+  height: 120px;
+  resize: vertical;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 13px;
+}
+
+/* ── Response section ─────────────────────────────────────── */
+#response-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+}
+
+#response-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  padding: 20px;
+}
+
+#response-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  gap: 30px
+}
+
+#response-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+#status-indicator.ok  { background: #4caf50; }
+#status-indicator.err { background: var(--vscode-errorForeground); }
+
+#status-badge {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+#status-badge.ok  { color: #4caf50; }
+#status-badge.err { color: var(--vscode-errorForeground); }
+
+#response-time,
+#response-size {
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+}
+
+#response-format {
+  width: auto;
+  font-size: 12px;
+  padding: 2px 6px;
+  background: transparent;
+  border: none;
+}
+
+#response-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#response-copy-btn,
+#response-download-btn {
+  font-size: 15px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--vscode-foreground);
+  opacity: 0.7;
+}
+
+#response-copy-btn:hover,
+#response-download-btn:hover {
+  opacity: 1;
+  color: var(--vscode-foreground);
+  background: var(--vscode-toolbar-hoverBackground, rgba(255,255,255,0.08));
+}
+
+#response-body-wrap {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+#response-line-numbers {
+  padding: 12px 12px 12px 16px;
+  text-align: right;
+  color: var(--vscode-editorLineNumber-foreground, #858585);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 13px;
+  line-height: 1.5;
+  user-select: none;
+  white-space: pre;
+  flex-shrink: 0;
+  border-right: none;
+}
+
+#response-body {
+  flex: 1;
+  margin: 0;
+  padding: 12px 16px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  color: var(--vscode-foreground);
+}
+
+/* ── JSON syntax colours ──────────────────────────────────── */
+.json-key     { color: #9cdcfe; }
+.json-string  { color: #ce9178; }
+.json-number  { color: #b5cea8; }
+.json-keyword { color: #569cd6; }
+
+/* ── Responsive: narrow screen forces stacked layout ─────── */
+/* narrow mode is toggled via JS ResizeObserver */
+body.narrow #layout-toggle-btn {
+  display: none;
+}
+
+body.narrow #content-area.split {
+  flex-direction: column;
+}
+
+body.narrow #content-area.split #request-tabs,
+body.narrow #content-area.split #response-section {
+  flex: unset;
+  min-width: unset;
+  width: 100%;
+}
+
+/* ── Utility ──────────────────────────────────────────────── */
+.hidden { display: none !important; }
