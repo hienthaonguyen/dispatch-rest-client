@@ -9,7 +9,7 @@ export function activate(context: vscode.ExtensionContext) {
   const mediaPath = path.join(context.extensionPath, 'media');
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('dispatch-rest-client.open', () => {
+    vscode.commands.registerCommand('dispatch.open', () => {
       if (currentPanel) {
         currentPanel.reveal();
         return;

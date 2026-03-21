@@ -20,14 +20,19 @@ const layoutToggleBtn = document.getElementById('layout-toggle-btn');
 const contentArea     = document.getElementById('content-area');
 
 // ── Layout toggle ────────────────────────────────────────────
+let userStacked = false;
+layoutToggleBtn.classList.add('active');
+
 layoutToggleBtn.addEventListener('click', () => {
-  contentArea.classList.toggle('split');
-  layoutToggleBtn.classList.toggle('active');
+  userStacked = !userStacked;
+  contentArea.classList.toggle('stacked', userStacked);
+  layoutToggleBtn.classList.toggle('active', !userStacked);
 });
 
 new ResizeObserver(([entry]) => {
   const isNarrow = entry.contentRect.width < window.screen.width / 2;
   document.body.classList.toggle('narrow', isNarrow);
+  contentArea.classList.toggle('stacked', isNarrow || userStacked);
 }).observe(document.body);
 
 // ── Tab switching ───────────────────────────────────────────
